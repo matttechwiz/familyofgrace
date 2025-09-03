@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Family of Grace Quiz</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .overlay .card {
+      max-width: 400px;
+      width: 100%;
+    }
+    .logo img{
+    height: 40px;
+    width: 40px;
+  }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container inner">
+      <a class="brand" href="index.html">
+        <div class="logo"><img src="./photo_2025-09-03_01-35-31.jpg" alt=""></div>
+        <div>Family of Grace </div>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="attendance.html">Attendance</a>
+        <a href="quiz.html" class="cta">Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Login Overlay -->
+  <div class="overlay" id="loginOverlay">
+    <div class="card" style="padding:20px; text-align:center">
+      <h2>Enter Details</h2>
+      <p class="muted">Provide your name and access code to start</p>
+      <input type="text" id="playerName" class="input" placeholder="Your Name" style="width:100%;margin-bottom:10px">
+      <input type="text" id="playerCode" class="input" placeholder="Access Code" style="width:100%;margin-bottom:10px">
+      <button id="startBtn" class="btn" style="width:100%">Start Quiz</button>
+    </div>
+  </div>
+
+  <main class="container" style="display:none" id="quizMain">
+    <section class="section">
+      <div class="badge"> FAMILY OF GRACE MONTHLY BIBLE QUIZ • ISAIAH</div>
+      <h1>Answer 10 questions in 100 seconds</h1>
+      <p class="muted">Questions are randomly drawn from the Book of Isaiah. Submit before time runs out!</p>
+
+      <div class="card" style="display:grid; gap:14px">
+        <div class="timer"><div id="bar" class="bar"></div></div>
+        <div style="display:flex; gap:10px; align-items:center; justify-content:space-between">
+          <div><strong>Time Left: <span id="timeLeft">100</span>s</strong></div>
+          <div class="muted">Score: <span id="scoreNow">0</span>/10</div>
+        </div>
+        <form id="quizForm" class="list"></form>
+        <div style="display:flex; gap:10px">
+          <button id="submitBtn" class="btn">Submit Answers</button>
+          <button id="retryBtn" class="btn secondary" type="button">Try New Set</button>
+        </div>
+      </div>
+      <div id="result" class="notice" style="display:none"></div>
+    </section>
+
+    <section class="section">
+      <h2>Participants Results</h2>
+      <div class="card" style="overflow:auto">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Pos</th>
+              <th>Name</th>
+              <th>Code</th>
+              <th>Score</th>
+              <th>Time Used (s)</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+      </div>
+      <button id="exportResultsBtn" class="btn warning" style="margin-top:10px">Export Results CSV</button>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">© <span id="year"></span> Family of Grace Church</div>
+  </footer>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+// === Codes ===
+const VALID_CODES = [
+  "FG101","FG102","FG103","FG104","FG105",
+  "FG106","FG107","FG108","FG109","FG110",
+  "FG111","FG112","FG113","FG114","FG115",
+  "FG116","FG117","FG118","FG119","FG120"
+];
+
+// === Quiz Questions ===
+const BANK = [
+  {q:"In Isaiah’s vision (Isaiah 6), what filled the temple?", options:["Water","Smoke","Incense","People"], a:1},
+  {q:"What word did the seraphim cry out, describing the LORD?", options:["Merciful","Almighty","Holy","Faithful"], a:2},
+  {q:"Who was the king when Isaiah saw the vision in chapter 6?", options:["Uzziah","Hezekiah","Ahaz","Manasseh"], a:0},
+  {q:"According to Isaiah 7:14, what sign would the Lord give?", options:["A rainbow","A virgin will conceive","A pillar of fire","A great earthquake"], a:1},
+  {q:"What is the name given to the child in Isaiah 7:14?", options:["Immanuel","Maher-shalal-hash-baz","Shear-jashub","Isaiah"], a:0},
+  {q:"Isaiah 9:6 calls the coming child by which title?", options:["Mighty Warrior","Mighty God","Great Prophet","High Priest"], a:1},
+  {q:"What nation is often mentioned as an instrument of judgment in early Isaiah?", options:["Egypt","Assyria","Babylon","Philistia"], a:1},
+  {q:"According to Isaiah 40:31, those who wait on the LORD shall mount up with wings like what?", options:["Eagles","Doves","Hawks","Ravens"], a:0},
+  {q:"In Isaiah 53, the Servant is compared to a lamb that is what?", options:["Roaring","Fleeing","Silent","Lost"], a:2},
+  {q:"Isaiah 53 says, 'by his wounds we are ____.'", options:["forgiven","healed","saved","redeemed"], a:1},
+  {q:"Which king did Isaiah counsel during the Assyrian threat (Isaiah 36–39)?", options:["Hezekiah","Saul","Josiah","Jehoiakim"], a:0},
+  {q:"What object did Hezekiah show to the Babylonian envoys (Isaiah 39)?", options:["Temple veil","Royal crown","House treasures","War chariots"], a:2},
+  {q:"Isaiah 40 begins with what message?", options:["Woe","Beware","Comfort","Repent"], a:2},
+  {q:"'The grass withers... the word of our God will stand forever' is in which chapter?", options:["Isaiah 1","Isaiah 12","Isaiah 40","Isaiah 66"], a:2},
+  {q:"Which name means 'swift to the plunder, speedy to the spoil' (Isaiah 8)?", options:["Immanuel","Shear-jashub","Maher-shalal-hash-baz","Eliezer"], a:2},
+  {q:"What does 'Shear-jashub' mean (Isaiah 7)?", options:["A remnant shall return","God with us","The Lord saves","Prince of peace"], a:0},
+  {q:"In Isaiah 11, a shoot will come from the stump of whom?", options:["Saul","Jesse","David","Solomon"], a:1},
+  {q:"Isaiah 58 emphasizes true fasting as what?", options:["Avoiding food","Religious show","Loosing bonds of wickedness","Long prayers"], a:2},
+  {q:"Which city is prophesied to fall in Isaiah 13?", options:["Nineveh","Babylon","Tyre","Jerusalem"], a:1},
+  {q:"In Isaiah 6, what touched Isaiah’s lips to purge his sin?", options:["A coal","Oil","Water","Incense"], a:0}
+];
+
+const TOTAL = 10;
+let picked = [];
+let timer = 100;
+let intervalId = null;
+let currentPlayer = null;
+let quizStartTime = null;
+
+const form = document.getElementById('quizForm');
+const submitBtn = document.getElementById('submitBtn');
+const retryBtn = document.getElementById('retryBtn');
+const timeLeft = document.getElementById('timeLeft');
+const bar = document.getElementById('bar');
+const result = document.getElementById('result');
+const scoreNow = document.getElementById('scoreNow');
+const resultsBody = document.getElementById('resultsBody');
+
+// Local storage key
+const STORAGE_KEY = "fg_quiz_results";
+
+// === Shuffle helper ===
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [arr[i],arr[j]]=[arr[j],arr[i]];
+  }
+  return arr;
+}
+
+function pickQuestions(){
+  const ids = [...Array(BANK.length).keys()];
+  shuffle(ids);
+  return ids.slice(0,TOTAL).map(i=>BANK[i]);
+}
+
+function renderQuiz(){
+  picked = pickQuestions();
+  form.innerHTML = "";
+  picked.forEach((item,idx)=>{
+    const name="q"+idx;
+    const block=document.createElement("div");
+    block.className="card";
+    block.innerHTML=`<strong>Q${idx+1}.</strong> ${item.q}`;
+    const list=document.createElement("div");
+    list.className="list";
+    item.options.forEach((opt,oi)=>{
+      const id=`${name}_${oi}`;
+      const row=document.createElement("label");
+      row.style.display="flex";
+      row.style.alignItems="center";
+      row.style.gap="10px";
+      row.innerHTML=`<input type="radio" name="${name}" value="${oi}" id="${id}"><span>${opt}</span>`;
+      list.appendChild(row);
+    });
+    block.appendChild(list);
+    form.appendChild(block);
+  });
+  scoreNow.textContent="0";
+  result.style.display="none";
+  submitBtn.disabled=false;
+}
+
+function startTimer(){
+  clearInterval(intervalId);
+  timer=100;
+  timeLeft.textContent=timer;
+  bar.style.width="100%";
+  quizStartTime = Date.now();
+  intervalId=setInterval(()=>{
+    timer--;
+    timeLeft.textContent=timer;
+    bar.style.width=(timer/100*100)+"%";
+    if(timer<=0){
+      clearInterval(intervalId);
+      grade(true);
+    }
+  },1000);
+}
+
+function grade(auto=false){
+  clearInterval(intervalId);
+  let score=0;
+  picked.forEach((item,idx)=>{
+    const radios=form.querySelectorAll(`input[name="q${idx}"]`);
+    let chosen=-1;
+    radios.forEach(r=>{if(r.checked)chosen=parseInt(r.value);});
+    const correct=item.a;
+    radios.forEach((r,oi)=>{
+      const label=r.parentElement;
+      label.style.padding="6px 10px";
+      label.style.borderRadius="10px";
+      if(oi===correct){
+        label.style.background="rgba(34,197,94,.15)";
+        label.style.border="1px solid rgba(34,197,94,.35)";
+        label.style.fontWeight="600";
+      }
+      if(oi===chosen && chosen!==correct){
+        label.style.background="rgba(239,68,68,.12)";
+        label.style.border="1px solid rgba(239,68,68,.35)";
+      }
+    });
+    if(chosen===correct)score++;
+  });
+  scoreNow.textContent=String(score);
+  submitBtn.disabled=true;
+  const msg=auto?"Time is up!":"Submitted.";
+  result.style.display="block";
+  result.innerHTML=`<strong>${msg}</strong> You scored <strong>${score}</strong> out of <strong>${TOTAL}</strong>.`;
+
+  const timeUsed = Math.floor((Date.now()-quizStartTime)/1000);
+
+  // Save result
+  const raw=localStorage.getItem(STORAGE_KEY);
+  const data=raw?JSON.parse(raw):[];
+  data.push({
+    name: currentPlayer.name,
+    code: currentPlayer.code,
+    score,
+    time: timeUsed,
+    date: new Date().toLocaleString()
+  });
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
+  loadResults();
+}
+
+function loadResults(){
+  const raw=localStorage.getItem(STORAGE_KEY);
+  const data=raw?JSON.parse(raw):[];
+  // sort by score desc, then time asc
+  data.sort((a,b)=>{
+    if(b.score!==a.score) return b.score-a.score;
+    return a.time-b.time;
+  });
+  resultsBody.innerHTML="";
+  data.forEach((rec,i)=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td>${i+1}</td>
+      <td>${rec.name}</td>
+      <td>${rec.code}</td>
+      <td>${rec.score}</td>
+      <td>${rec.time}</td>
+      <td>${rec.date}</td>
+    `;
+    resultsBody.appendChild(tr);
+  });
+}
+
+function exportCSV(){
+  const raw=localStorage.getItem(STORAGE_KEY);
+  if(!raw){alert("No records");return;}
+  const data=JSON.parse(raw);
+  const rows=[["Pos","Name","Code","Score","Time Used","Date"]];
+  data.sort((a,b)=> b.score-a.score || a.time-b.time)
+      .forEach((rec,i)=>{
+        rows.push([i+1,rec.name,rec.code,rec.score,rec.time,rec.date]);
+      });
+  const csv=rows.map(r=>r.join(",")).join("\n");
+  const blob=new Blob([csv],{type:"text/csv"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="quiz_results.csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+// === Events ===
+submitBtn.addEventListener("click",e=>{e.preventDefault();grade(false);});
+retryBtn.addEventListener("click",()=>{renderQuiz();startTimer();});
+document.getElementById("exportResultsBtn").addEventListener("click",exportCSV);
+
+// === Login Overlay ===
+document.getElementById("startBtn").addEventListener("click",()=>{
+  const name=document.getElementById("playerName").value.trim();
+  const code=document.getElementById("playerCode").value.trim();
+  if(!name||!code){alert("Enter name and code");return;}
+  if(!VALID_CODES.includes(code)){alert("Invalid code");return;}
+  currentPlayer={name,code};
+  document.getElementById("loginOverlay").style.display="none";
+  document.getElementById("quizMain").style.display="block";
+  renderQuiz();
+  startTimer();
+  loadResults();
+});
+
+// === Init ===
+loadResults();
+</script>
+</body>
+</html>

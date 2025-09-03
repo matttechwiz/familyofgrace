@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <link rel="stylesheet" href="style.css">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Family of Grace Church</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container inner">
+      <a class="brand" href="index.html">
+        <div class="logo"><img src="./photo_2025-09-03_01-35-31.jpg" alt=""></div>
+        <div>Family of Grace </div>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="attendance.html">Attendance</a>
+        <a href="quiz.html" class="cta">Quiz</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="badge">WELCOME HOME</div>
+        <h1>A community anchored in faith, hope, and love.</h1>
+        <p>At Family of Grace Church, we exist to know Christ and make Him known. We gather, grow, and go, serving our community with compassion and shaping disciples who shine the light of Jesus.</p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>About Us</h3>
+            <p class="muted">We are a Christ-centered church devoted to prayer, the Word, and community. Explore our vision, beliefs, and story.</p>
+          </div>
+          <div class="card">
+            <h3>Branches</h3>
+            <p class="muted">Lagos Branch <br>Portharcourt branch <br>Owerri branch</p>
+          </div>
+          <div class="card">
+            <h3>Our Programmes</h3>
+            <p class="muted">MON-General family prayer <br>TUE-Family bible study <br>THUR-Family quiz competition <br>SAT-Family games</p>
+          </div>
+        </div>
+        <div style="margin-top:16px; display:flex; gap:10px">
+          <a class="btn" href="attendance.html">Go to Attendance</a>
+          <a class="btn secondary" href="quiz.html">Take Bible Quiz</a>
+        </div>
+      </div>
+      <div class="hero-illustration">
+        <img src="./photo_2025-09-03_01-35-31.jpg" alt="">
+        <!-- <div class="ring"><div class="dot"></div></div> -->
+      </div>
+    </section>
+    <section class="section founder-section">
+      <h2>About the Founder</h2>
+      <div class="founder-card">
+        <div class="founder-image">
+          <!-- Replace founder.jpg with actual image path -->
+          <img src="assets/founder.jpg" alt="Rev'd Zenith Nwebo">
+        </div>
+        <div class="founder-content">
+          <h3>Rev'd Zenith Nwebo</h3>
+          <p>Rev'd Zenith Nwebo, the founder of Family of Grace Church, is a passionate servant of God with a vision to raise believers grounded in the Word and empowered by grace. Based in the United States, he has dedicated his life to spreading the gospel, mentoring disciples, and nurturing a Christ-centered community. His leadership has been marked by unwavering faith, compassion, and a heart for building families that live out God’s love in their daily lives.</p>
+        </div>
+      </div>
+    </section>
+    
+
+    <section class="section">
+      <h2>Our Vision</h2>
+      <p class="muted">To raise a family of grace-filled believers who live on mission, transform culture, and reflect the heart of Jesus in everyday life.</p>
+      <div class="grid-3">
+        <div class="card">
+          <strong>We Gather</strong>
+          <p class="muted">We worship together, study Scripture, and build authentic relationships.</p>
+        </div>
+        <div class="card">
+          <strong>We Grow</strong>
+          <p class="muted">We mature in Christ through discipleship, prayer, and serving one another.</p>
+        </div>
+        <div class="card">
+          <strong>We Go</strong>
+          <p class="muted">We reach our neighborhoods and nations with the gospel of grace.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Visit Us</h2>
+      <div class="grid-3">
+        <div class="card">
+          <div class="muted">Announcements</div>
+          <ul class="list">
+            <li>SGeneral family monthly quiz contat +23484739347 for registration</li>
+            <li>Divine prayer for the new month</li>
+            <li>General Family Anniversary on 00-00</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="muted">Location</div>
+          <p>Whatsapp</p>
+          <div class="what-button">
+            <button><a href="link" >General Family Group</a></button>
+          </div>
+          <p>Facebook</p>
+          <div class="what-button">
+            <button><a href="link" >Facebook Page</a></button>
+          </div>
+          <p class="muted">We can’t wait to welcome you.</p>
+        </div>
+        <div class="card">
+          <div class="muted">Contact</div>
+          <form id="contact-form">
+            <div style="display:grid; gap:10px">
+              <input class="input" placeholder="Full name" required>
+              <input class="input" type="email" placeholder="Email address" required>
+              <textarea class="input" placeholder="Message" rows="3" required></textarea>
+              <button class="btn" type="submit">Send Message</button>
+            </div>
+          </form>
+          <div id="contact-note" class="notice" style="display:none; margin-top:10px">Thanks! We'll get back to you soon.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      © <span id="year"></span> Family of Grace Church. All rights reserved.
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    document.getElementById('contact-form').addEventListener('submit', function(e){
+      e.preventDefault();
+      document.getElementById('contact-note').style.display='block';
+      this.reset();
+    });
+  </script>
+</body>
+</html>
